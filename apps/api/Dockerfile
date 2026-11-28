@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 # Python 3.14.8 on Debian 13 (trixie), pinned by digest (OQ-28 / PHASE1_VERSION_VERIFICATION.md).
-FROM python:3.15.0-slim-trixie@sha256:f5b92f2a669a4c347044f29367f31983280b648250ca94dea66f98c53bc87e58 AS base
+FROM python:3.15.1-slim-trixie@sha256:533b0b2f9b5d46fd097091cf826f27902f1d6c3bca714b6dc74551356aa97a51 AS base
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
