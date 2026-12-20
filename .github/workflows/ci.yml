@@ -164,6 +164,8 @@ jobs:
           E2E_DEMO_DATA: "1"
           E2E_DEMO_PASSWORD: ${{ env.UPNEXT_DEMO_PASSWORD }}
         run: npm run test:e2e
+      - name: AdSense readiness check (ownership tag, ads.txt, robots, sitemap, policy pages, advertising locked off)
+        run: node infrastructure/scripts/adsense-readiness.mjs --base-url http://127.0.0.1:8080 --publisher pub-1234567890123456
       - name: Seeker account journey (register, confirm by e-mail, sign in, save, reset)
         working-directory: apps/web
         env:

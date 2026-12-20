@@ -40,6 +40,12 @@ services:
       API_INTERNAL_URL: http://api:8000
       UPNEXT_SITEMAP_CACHE_SECONDS: "0"
       NEXT_TELEMETRY_DISABLED: "1"
+      # A syntactically valid TEST publisher id (not a real account) and the legacy live mode, so CI proves that the
+      # ownership tag and /ads.txt work and that serving stays locked off (D-81). Never copy to a deployment.
+      UPNEXT_ADSENSE_CLIENT: ca-pub-1234567890123456
+      UPNEXT_ADSENSE_MODE: live
+      UPNEXT_ADSENSE_SLOT_JOB_DETAIL: "1234567890"
+      UPNEXT_ADSENSE_SLOT_GUIDE: "1234567890"
     volumes: !override []
     tmpfs: !override []
     user: "1000:1000"

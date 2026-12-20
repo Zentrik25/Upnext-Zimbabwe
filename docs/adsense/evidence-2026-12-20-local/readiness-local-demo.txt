@@ -1,0 +1,23 @@
+N/A        (optional) https-redirect: http://127.0.0.1:8080 is not https (local or staging check)
+PASS       home: /: 200, canonical http://127.0.0.1:8080/, 5453 characters
+PASS       ownership-meta: google-adsense-account = ca-pub-1234567890123456
+PASS       ads-off-home: no Google advertising script or ad unit on /
+PASS       security-csp: strict CSP on / (no advertising hosts)
+PASS       (optional) security-nosniff: X-Content-Type-Options: nosniff
+N/A        (optional) security-hsts: not https
+PASS       ads-txt: /ads.txt: 200 text/plain, exactly the authorised line for pub-1234567890123456
+PASS       robots: /robots.txt: 200, crawling allowed, Sitemap http://127.0.0.1:8080/sitemap.xml
+PASS       sitemap: /sitemap.xml: 32 canonical addresses on http://127.0.0.1:8080
+PASS       page-about: /about: 200, canonical http://127.0.0.1:8080/about, 2480 characters
+PASS       page-contact: /contact: 200, canonical http://127.0.0.1:8080/contact, 1452 characters
+PASS       page-privacy: /privacy: 200, canonical http://127.0.0.1:8080/privacy (noindex by design), 25050 characters
+PASS       page-terms: /terms: 200, canonical http://127.0.0.1:8080/terms (noindex by design), 14726 characters
+PASS       page-opportunities: /opportunities: 200, canonical http://127.0.0.1:8080/opportunities, 4575 characters
+PASS       page-guides: /guides: 200, canonical http://127.0.0.1:8080/guides, 2347 characters
+PASS       page-guide: /guides/how-to-find-jobs-in-zimbabwe: 200, canonical http://127.0.0.1:8080/guides/how-to-find-jobs-in-zimbabwe, 3207 characters
+PASS       ads-off-guide: /guides/how-to-find-jobs-in-zimbabwe: no advertising code
+PASS       (optional) page-listing: /opportunities/community-enterprise-growth-grant-frqxtg: 200, canonical http://127.0.0.1:8080/opportunities/community-enterprise-growth-grant-frqxtg, 2572 characters
+PASS       ads-off-listing: /opportunities/community-enterprise-growth-grant-frqxtg: no advertising code
+
+http://127.0.0.1:8080: 18 passed, 0 failed, 2 not applicable, 0 unable to verify
+exit 0
