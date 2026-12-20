@@ -33,3 +33,8 @@ describe("/ads.txt", () => {
     expect(await response.text()).toBe("google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0\n");
   });
 });
+
+it.each([10, 15, 17, 20])("rejects an invalid publisher length of %i", (digits) => {
+  vi.stubEnv("UPNEXT_ADSENSE_CLIENT", "ca-pub-" + "1".repeat(digits));
+  expect(GET().status).toBe(404);
+});

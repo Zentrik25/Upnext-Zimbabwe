@@ -6,7 +6,7 @@ import { AuthFooter, SiteFooter, SiteHeader, SkipLink } from "@/components/layou
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { homeOf } from "@/lib/safe-next";
 import { getCurrentUser } from "@/lib/session";
-import { adsenseAccountMeta, adsenseClient, adsenseMode, adsenseScriptSrc } from "@/lib/adsense";
+import { adsenseAccountMeta } from "@/lib/adsense";
 import { BRAND, openGraphFor } from "@/lib/brand";
 import { siteUrl } from "@/lib/site";
 import { ALL_SECTIONS, siteSections } from "@/lib/site-sections";
@@ -84,10 +84,6 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   // Only a jobseeker's dashboard shares the public frame; staff and employers reach theirs from the header.
   const sections = workspace || auth ? ALL_SECTIONS : await siteSections();
   const home = signedIn && homeOf(signedIn.home_path) === "/dashboard" ? "/dashboard" : "/";
-  // AdSense site-verification snippet: only in `verify` mode (owner-set UPNEXT_ADSENSE_MODE), on public pages only
-  // (never the staff workspace or the sign-in forms). In `live` mode Google's script is NOT in the page: it is added
-  // after the visitor agrees, by the ad slot (components/ads).
-  const adsense = workspace || auth || adsenseMode() !== "verify" ? undefined : adsenseClient();
   // Google's site-ownership meta tag (lib/adsense.ts `adsenseAccountMeta`): text only, no request to Google, no consent.
   const adsenseAccount = adsenseAccountMeta(pathname);
   return (
@@ -96,9 +92,6 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <head>
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         {adsenseAccount ? <meta name="google-adsense-account" content={adsenseAccount} /> : null}
-        {adsense ? (
-          <script async nonce={nonce} src={adsenseScriptSrc(adsense)} crossOrigin="anonymous" />
-        ) : null}
       </head>
       <body {...(workspace ? {} : { "data-surface": "public" })}>
         {workspace ? (

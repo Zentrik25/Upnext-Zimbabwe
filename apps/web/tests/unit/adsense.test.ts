@@ -4,6 +4,7 @@ import {
   adsCspExtra,
   adsenseAccountMeta,
   adsenseClient,
+  effectiveAdsenseMode,
   adsenseMode,
   adsenseScriptSrc,
 } from "@/lib/adsense";
@@ -51,8 +52,10 @@ describe("Content-Security-Policy additions for advertising", () => {
       {},
     );
   });
-  it("adds Google hosts only on a path where an ad may appear", () => {
-    expect(adsCspExtra("/opportunities/some-job", isAdEligiblePath, live)["frame-src"]).toBeDefined();
+  it("keeps even eligible pages on the strict CSP when legacy live settings are present", () => {
+    expect(effectiveAdsenseMode(live)).toBe("off");
+    expect(adsCspExtra("/opportunities/some-job", isAdEligiblePath, live)).toEqual({});
+    expect(adsCspExtra("/guides/x", isAdEligiblePath, live)).toEqual({});
     for (const path of ["/", "/sign-in", "/account", "/saved", "/workspace", "/privacy", "/opportunities"])
       expect(adsCspExtra(path, isAdEligiblePath, live), path).toEqual({});
   });

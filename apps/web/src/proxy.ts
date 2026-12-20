@@ -10,7 +10,7 @@ import { adsCspExtra } from "@/lib/adsense";
 export function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const isDev = process.env.NODE_ENV !== "production";
-  // Advertising hosts are added only in `live` mode and only on a path that may show an ad; everywhere else the
+  // Serving is locked off. Even legacy live settings leave the
   // policy is unchanged (lib/adsense.ts, lib/ad-rules.ts).
   const ads = adsCspExtra(request.nextUrl.pathname, isAdEligiblePath);
   const extra = (directive: string) => (ads[directive] ?? []).map((source) => ` ${source}`).join("");

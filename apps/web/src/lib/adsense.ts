@@ -1,20 +1,10 @@
-/**
- * Google AdSense configuration (owner request, 2026-11-03; DRAFT, see docs/engineering/ADSENSE_SITE_VERIFICATION.md).
- *
- * EVERYTHING HERE IS OFF BY DEFAULT. Advertising is a recorded non-goal (PRD, P4-04), so nothing loads or renders
- * until the owner sets, in the deployed environment:
- *   UPNEXT_ADSENSE_CLIENT  the real publisher id (`ca-pub-…`) from the owner's AdSense account. On its own it only makes
- *                          /ads.txt available (app/ads.txt/route.ts); no Google script loads and no ad shows
- *   UPNEXT_ADSENSE_MODE    `verify` (site-ownership snippet only, no ads) or `live` (labelled ads after consent)
- *   UPNEXT_ADSENSE_SLOT_*  one real ad-unit id per placement, created in AdSense after approval
- * No publisher id or slot id is written in this repository.
- */
+/** Ownership is independent of serving. See docs/engineering/ADSENSE_SITE_VERIFICATION.md. */
 export type AdMode = "off" | "verify" | "live";
 export type AdPlacement = "job-detail" | "guide";
 
 type Env = Record<string, string | undefined>;
 
-const PUBLISHER_ID = /^ca-pub-\d{10,20}$/;
+const PUBLISHER_ID = /^ca-pub-\d{16}$/;
 const SLOT_ID = /^\d{6,20}$/;
 
 /** The AdSense publisher id (`ca-pub-…`) from the environment, or undefined when unset or malformed. */
@@ -23,15 +13,19 @@ export function adsenseClient(env: Env = process.env): string | undefined {
   return value && PUBLISHER_ID.test(value) ? value : undefined;
 }
 
-/**
- * `off` unless a well-formed publisher id AND an explicit mode are both present. `verify` loads Google's snippet on
- * public pages so AdSense can find it (no ads, no consent gate, because the crawler must see it in the page);
- * `live` loads nothing until the visitor agrees, then shows labelled ads in the allowed placements only.
- */
+/** Parse the requested mode for diagnostics. Never use it to authorise serving. */
 export function adsenseMode(env: Env = process.env): AdMode {
   if (!adsenseClient(env)) return "off";
   const mode = env.UPNEXT_ADSENSE_MODE?.trim().toLowerCase();
   return mode === "verify" || mode === "live" ? mode : "off";
+}
+
+/**
+ * No CMP integration or monetisation approval exists. Legacy live settings cannot
+ * enable advertising or broaden CSP. Verification is metadata-only in every mode.
+ */
+export function effectiveAdsenseMode(env: Env = process.env): AdMode {
+  return adsenseMode(env) === "verify" ? "verify" : "off";
 }
 
 const SLOT_VARIABLE: Record<AdPlacement, string> = {
@@ -79,7 +73,7 @@ export function adsCspExtra(
   isEligiblePath: (pathname: string) => boolean,
   env: Env = process.env,
 ): Record<string, string[]> {
-  if (adsenseMode(env) !== "live" || !isEligiblePath(pathname)) return {};
+  if (effectiveAdsenseMode(env) !== "live" || !isEligiblePath(pathname)) return {};
   return {
     "script-src": [
       "https://pagead2.googlesyndication.com",
