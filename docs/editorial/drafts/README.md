@@ -41,5 +41,18 @@ one, what the common requirements mean, and worked examples taken from the kind 
 | `04-graduate-trainee-applications.md` | replaces "How to apply for graduate trainee programmes" | `/guides/how-to-apply-for-graduate-trainee-programmes` |
 | `05-engineering-internships-and-attachments.md` | replaces "Where to find engineering internships and attachments" | `/guides/finding-engineering-internships-and-attachments` |
 | `06-understanding-job-application-requirements.md` | new | proposed `/guides/understanding-job-application-requirements` |
+| `07-writing-an-application-letter.md` | new Career Insights article (D-81; brief #8) | `/insights/writing-an-application-letter` |
+| `08-preparing-for-a-job-interview.md` | new Career Insights article (D-81; brief #2) | `/insights/preparing-for-a-job-interview-in-zimbabwe` |
+| `09-employment-references.md` | new Career Insights article (D-81) | `/insights/choosing-and-preparing-employment-references` |
+| `10-job-offers-and-employment-contracts.md` | new Career Insights article (D-81; brief #6; legal review needed) | `/insights/job-offers-and-employment-contracts` |
+| `11-recruitment-scam-checklist.md` | new tool article, or merge into the live scams guide (D-81; brief #7) | `/insights/recruitment-scam-checklist` |
+| `12-finding-opportunities-outside-harare.md` | new Career Insights article (D-81) | `/insights/finding-opportunities-outside-harare` |
+| `13-application-tracker-and-graduate-planner.md` | new tool article (D-81) | `/insights/job-application-tracker-and-graduate-planner` |
+| `14-protecting-personal-information-when-applying.md` | new Career Insights article (D-81; legal review needed) | `/insights/protecting-personal-information-when-applying` |
+
+Drafts 07 to 14 (D-81) carry front matter that maps one-to-one to the Career Insights CMS article fields (slug,
+headline, category, opportunity categories, summary, "In short", "Why it matters", sources). They are entered in
+`/workspace/insights` as drafts by a named contributor and go through the CMS review (another person approves, D-78);
+no import tool bypasses that workflow. `author` is left for the editor: no author is invented.
 
 Existing public URLs are kept; the two new guides need new paths, which the owner approves with the text.
