@@ -7,6 +7,8 @@ vi.mock("next/headers", () => ({ headers: async () => ({ get: (k: string) => hea
 
 import { AdSlot } from "@/components/ads/ad-slot";
 import { AdUnit } from "@/components/ads/ad-unit";
+import { adAllowedOn } from "@/lib/ad-rules";
+import { adSlotConfig } from "@/lib/adsense";
 import { AD_CONSENT_KEY, readAdConsent, setAdConsent } from "@/lib/ad-consent";
 
 const CLIENT = "ca-pub-1234567890123456"; // syntactically valid TEST value
@@ -140,21 +142,37 @@ describe("AdSlot renders nothing unless everything is configured and the path al
 
   it("is empty by default and in verify mode", async () => {
     headerValues["x-pathname"] = "/opportunities/a-job";
-    expect(await AdSlot({ placement: "job-detail" })).toBeNull();
+    expect(await AdSlot({ placement: "guide" })).toBeNull();
     stub({ ...live, UPNEXT_ADSENSE_MODE: "verify" });
-    expect(await AdSlot({ placement: "job-detail" })).toBeNull();
+    expect(await AdSlot({ placement: "guide" })).toBeNull();
   });
 
   it("is empty without a real ad-unit id", async () => {
     headerValues["x-pathname"] = "/opportunities/a-job";
-    stub({ ...live, UPNEXT_ADSENSE_SLOT_JOB_DETAIL: "" });
-    expect(await AdSlot({ placement: "job-detail" })).toBeNull();
+    expect(
+      adSlotConfig(
+        "job-detail",
+        "/opportunities/a-job",
+        adAllowedOn,
+        { ...live, UPNEXT_ADSENSE_SLOT_JOB_DETAIL: "" },
+        false,
+      ),
+    ).toBeUndefined();
   });
 
-  it("renders on an allowed path and is empty on every other path", async () => {
+  it("is empty with the legacy live settings while serving is locked (D-81)", async () => {
     stub(live);
-    headerValues["x-pathname"] = "/opportunities/a-job";
-    expect(await AdSlot({ placement: "job-detail" })).not.toBeNull();
+    for (const path of ["/opportunities/a-job", "/guides/apply-safely-and-avoid-scams"]) {
+      headerValues["x-pathname"] = path;
+      expect(await AdSlot({ placement: "guide" }), path).toBeNull();
+    }
+  });
+
+  it("once unlocked, the allow-list still decides: an allowed path only, never any other", () => {
+    expect(adSlotConfig("job-detail", "/opportunities/a-job", adAllowedOn, live, false)).toEqual({
+      client: CLIENT,
+      slot: SLOT,
+    });
     for (const path of [
       "/sign-in",
       "/register",
@@ -163,11 +181,13 @@ describe("AdSlot renders nothing unless everything is configured and the path al
       "/workspace",
       "/opportunities",
       "/guides/x",
-    ]) {
-      headerValues["x-pathname"] = path;
-      expect(await AdSlot({ placement: "job-detail" }), path).toBeNull();
-    }
-    headerValues["x-pathname"] = "/guides/apply-safely-and-avoid-scams";
-    expect(await AdSlot({ placement: "guide" })).not.toBeNull();
+    ])
+      expect(adSlotConfig("job-detail", path, adAllowedOn, live, false), path).toBeUndefined();
+    expect(
+      adSlotConfig("guide", "/guides/apply-safely-and-avoid-scams", adAllowedOn, live, false),
+    ).toBeDefined();
+    expect(
+      adSlotConfig("guide", "/guides/x", adAllowedOn, { ...live, UPNEXT_ADSENSE_MODE: "verify" }, false),
+    ).toBeUndefined();
   });
 });

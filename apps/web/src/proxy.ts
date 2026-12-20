@@ -10,8 +10,8 @@ import { adsCspExtra } from "@/lib/adsense";
 export function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const isDev = process.env.NODE_ENV !== "production";
-  // Serving is locked off. Even legacy live settings leave the
-  // policy is unchanged (lib/adsense.ts, lib/ad-rules.ts).
+  // Advertising hosts would be added only on a path that may show an ad, and only once serving is unlocked; while
+  // serving is locked off (D-81) even legacy `live` settings leave the strict policy unchanged (lib/adsense.ts).
   const ads = adsCspExtra(request.nextUrl.pathname, isAdEligiblePath);
   const extra = (directive: string) => (ads[directive] ?? []).map((source) => ` ${source}`).join("");
   const csp = [

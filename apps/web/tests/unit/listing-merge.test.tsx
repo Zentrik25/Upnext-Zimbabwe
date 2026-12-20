@@ -3,8 +3,8 @@
  *
  * The API answers a retired duplicate's address with the listing that replaced it; the page then moves the visitor
  * permanently, in one step, to the canonical address (Next.js answers `permanentRedirect` with 308 before any HTML),
- * and never renders the duplicate's address with JobPosting markup. The ad slot appears only on an open listing, after
- * real description text, so it never sits straight under the Apply, Save and Share row.
+ * and never renders the duplicate's address with JobPosting markup. The ad slot appears only on an open, checked listing
+ * with substantial text (D-81), after the description, so it never sits straight under the Apply, Save and Share row.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -148,8 +148,13 @@ describe("the listing page shows an ad slot only where it is eligible", () => {
     return serverHtml(await OpportunityPage({ params: Promise.resolve({ slug: CANONICAL }) }));
   };
 
-  it("an open listing with a description: one slot, after the description and apart from the action row", async () => {
-    const root = await render({});
+  // Substantial checked text (D-81): the fixture's one-line description alone is a thin notice, not publisher content.
+  const SUBSTANTIAL = {
+    requirements_html: `<p>${"Keep stock records accurate and report variances to the supply lead each week. ".repeat(9)}</p>`,
+  } as Partial<OpportunityDetail>;
+
+  it("an open, checked, substantial listing: one slot, after the description and apart from the action row", async () => {
+    const root = await render(SUBSTANTIAL);
     const slots = root.querySelectorAll('[data-testid="ad-slot"]');
     expect(slots).toHaveLength(1);
     const actions = root.querySelector('[data-testid="action-row"]')!;
@@ -166,6 +171,23 @@ describe("the listing page shows an ad slot only where it is eligible", () => {
     expect((await render({ description_html: "" })).querySelector('[data-testid="ad-slot"]')).toBeNull();
   });
 
+  it("no slot on an open listing whose text is short: a description alone is not substantial content", async () => {
+    expect((await render({})).querySelector('[data-testid="ad-slot"]')).toBeNull();
+  });
+
+  it("no slot on an unverified listing, or one waiting to be re-checked, however long", async () => {
+    for (const verification of [
+      { level: "not_verified", checked_at: null },
+      { level: "issuer_verified", checked_at: null, reverification_pending: true },
+    ])
+      expect(
+        (await render({ ...SUBSTANTIAL, verification } as Partial<OpportunityDetail>)).querySelector(
+          '[data-testid="ad-slot"]',
+        ),
+        JSON.stringify(verification),
+      ).toBeNull();
+  });
+
   it("no slot on a closed, withdrawn or past-deadline listing", async () => {
     for (const over of [
       { status: "expired" },
@@ -179,7 +201,10 @@ describe("the listing page shows an ad slot only where it is eligible", () => {
         },
       },
     ] as Partial<OpportunityDetail>[]) {
-      expect((await render(over)).querySelector('[data-testid="ad-slot"]'), JSON.stringify(over)).toBeNull();
+      expect(
+        (await render({ ...SUBSTANTIAL, ...over })).querySelector('[data-testid="ad-slot"]'),
+        JSON.stringify(over),
+      ).toBeNull();
     }
   });
 });

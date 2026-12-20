@@ -5,6 +5,7 @@ import { cache, Suspense } from "react";
 import { SaveIconToggle } from "@/components/account/save-icon-toggle";
 import { JsonLd } from "@/components/seo/json-ld";
 import { AdSlot } from "@/components/ads/ad-slot";
+import { listingMayShowAds } from "@/lib/ad-eligibility";
 import { JobView } from "@/components/opportunities/job-view";
 import { ListingEvents } from "@/components/opportunities/listing-events";
 import { RelatedCard } from "@/components/opportunities/job-parts";
@@ -101,9 +102,9 @@ export default async function OpportunityPage({ params }: Props) {
       <ListingEvents slug={listing.slug} open={listing.status === "published"} />
       <JobView
         listing={listing}
-        // An advertisement only on a listing that is open, after its description: never on a closed listing, and
-        // never straight under the Apply, Save and Share row when a listing has no description (AdSense audit).
-        ad={isOpen(listing) && listing.description_html ? <AdSlot placement="job-detail" /> : null}
+        // An advertisement only on an open, checked listing with substantial text, after its description (D-81,
+        // lib/ad-eligibility.ts); the slot re-checks the same rule. Serving is locked off during remediation.
+        ad={listingMayShowAds(listing) ? <AdSlot placement="job-detail" listing={listing} /> : null}
         personal={
           <Suspense fallback={listing.status === "published" ? <SaveSkeleton /> : null}>
             <ListingSave listing={listing} />

@@ -21,11 +21,40 @@ export function adsenseMode(env: Env = process.env): AdMode {
 }
 
 /**
- * No CMP integration or monetisation approval exists. Legacy live settings cannot
- * enable advertising or broaden CSP. Verification is metadata-only in every mode.
+ * Serving lock (owner instruction 2026-12-20, D-81): advertising stays OFF during the AdSense remediation. No certified
+ * consent platform is integrated (AS-B06) and no new review is authorised, so no environment setting, including the
+ * legacy `UPNEXT_ADSENSE_MODE=live` recorded in D-77, can load Google's advertising script, render an ad unit or widen
+ * the Content-Security-Policy. Switching serving on is a reviewed code change, never a configuration change.
+ * Ownership verification (the meta tag and /ads.txt) does not depend on this: it needs only UPNEXT_ADSENSE_CLIENT.
  */
-export function effectiveAdsenseMode(env: Env = process.env): AdMode {
-  return adsenseMode(env) === "verify" ? "verify" : "off";
+export const AD_SERVING_LOCKED = true;
+
+/**
+ * What the site actually does, for every serving decision (slots, CSP, privacy text). While serving is locked this is
+ * always `off`: a `verify` setting no longer loads a script either (verification is metadata only), so the privacy text
+ * for `off` (no Google advertising script, no advertising cookie) is the true one.
+ */
+export function effectiveAdsenseMode(env: Env = process.env, locked: boolean = AD_SERVING_LOCKED): AdMode {
+  return locked ? "off" : adsenseMode(env);
+}
+
+/** One line per configuration problem, for the production check; never prints the configured values. */
+export function adsenseConfigProblems(env: Env = process.env): string[] {
+  const problems: string[] = [];
+  const raw = env.UPNEXT_ADSENSE_CLIENT?.trim();
+  if (!raw) problems.push("UPNEXT_ADSENSE_CLIENT is not set: no ownership meta tag, /ads.txt answers 404");
+  else if (!adsenseClient(env))
+    problems.push(
+      "UPNEXT_ADSENSE_CLIENT is malformed (expected ca-pub- followed by 16 digits): treated as unset",
+    );
+  const mode = env.UPNEXT_ADSENSE_MODE?.trim().toLowerCase();
+  if (mode && mode !== "off" && mode !== "verify" && mode !== "live")
+    problems.push(`UPNEXT_ADSENSE_MODE has an unknown value: treated as off`);
+  if (mode === "live" && AD_SERVING_LOCKED)
+    problems.push(
+      "UPNEXT_ADSENSE_MODE=live is ignored: serving is locked off in this release (set it to off)",
+    );
+  return problems;
 }
 
 const SLOT_VARIABLE: Record<AdPlacement, string> = {
@@ -59,6 +88,25 @@ export function adsenseAccountMeta(pathname: string, env: Env = process.env): st
   return internal ? undefined : adsenseClient(env);
 }
 
+/**
+ * The publisher and ad-unit ids an ad slot may use, or undefined when it must render nothing. Every condition must
+ * hold: serving not locked, `live` mode, a well-formed publisher id, a real ad-unit id for this placement, and a
+ * request path on the allow-list (ad-rules.ts). Pure, so the rules are tested with the lock both on and off.
+ */
+export function adSlotConfig(
+  placement: AdPlacement,
+  pathname: string,
+  allowedOn: (placement: AdPlacement, pathname: string) => boolean,
+  env: Env = process.env,
+  locked: boolean = AD_SERVING_LOCKED,
+): { client: string; slot: string } | undefined {
+  if (effectiveAdsenseMode(env, locked) !== "live") return undefined;
+  const client = adsenseClient(env);
+  const slot = adSlotId(placement, env);
+  if (!client || !slot || !allowedOn(placement, pathname)) return undefined;
+  return { client, slot };
+}
+
 export const adsenseScriptSrc = (client: string): string =>
   `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(client)}`;
 
@@ -72,8 +120,9 @@ export function adsCspExtra(
   pathname: string,
   isEligiblePath: (pathname: string) => boolean,
   env: Env = process.env,
+  locked: boolean = AD_SERVING_LOCKED,
 ): Record<string, string[]> {
-  if (effectiveAdsenseMode(env) !== "live" || !isEligiblePath(pathname)) return {};
+  if (effectiveAdsenseMode(env, locked) !== "live" || !isEligiblePath(pathname)) return {};
   return {
     "script-src": [
       "https://pagead2.googlesyndication.com",
