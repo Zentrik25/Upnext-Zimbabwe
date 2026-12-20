@@ -1,0 +1,21 @@
+Read-only GET of https://upnext.co.zw/api/v1/opportunities/<slug> for the 15 listing URLs in the live sitemap, 2026-12-20 (UTC).
+Aggregate fields only; no contact details recorded. text = visible characters of description + requirements.
+
+slug | category | deadline state | structured locations | verification | re-verification pending | check date recorded | sources | text | application
+accounts-officer-xvehqb | jobs | unknown | 0 | not_verified | False | False | 0 | 593 | email
+clothing-fashion-jewellery-design-trainer-cnch5v | jobs | open | 0 | not_verified | False | False | 0 | 599 | email
+front-desk-office-admin-sj92zz | jobs | closing_soon | 0 | not_verified | False | False | 0 | 683 | email
+infant-teacher-4debqe | jobs | unknown | 0 | not_verified | False | False | 0 | 532 | instructions
+internship-opportunities-commercial-degree-students-4t76ay | jobs | unknown | 0 | not_verified | False | False | 0 | 443 | instructions
+investment-and-sustainability-consultant-ctr62d | jobs | unknown | 0 | not_verified | False | False | 0 | 1544 | email
+loans-officer-senior-loans-officer-supervisor-loans-w95j5w | jobs | unknown | 0 | not_verified | False | False | 0 | 1999 | email
+mutapa-gold-resources-graduate-trainees-2026 | graduate-programmes | unknown | 0 | issuer_verified | True | False | 0 | 654 | instructions
+nurse-aides-9ndkgz | jobs | unknown | 0 | issuer_verified | True | False | 0 | 559 | external_url
+office-administrator-bookkeeper-dad4hp | jobs | unknown | 0 | not_verified | False | False | 0 | 1323 | email
+property-manager-5peuju | jobs | closing_soon | 0 | not_verified | False | False | 0 | 1210 | email
+restaurant-supervisor-8rksct | jobs | closing_soon | 0 | not_verified | False | False | 0 | 987 | email
+sable-press-warehouse-assistant-harare | jobs | unknown | 0 | not_verified | False | False | 0 | 1187 | email
+school-administrator-project-coordinator-z7vxnt | jobs | unknown | 0 | issuer_verified | True | False | 0 | 830 | email
+supply-assistant-nmk7k5 | jobs | unknown | 0 | not_verified | False | False | 0 | 1192 | external_url
+
+Totals: 15 listings; structured locations 0 on 15; no source on 15; deadline unknown on 11; not_verified 12; issuer_verified awaiting re-verification 3; under 600 visible characters 5.

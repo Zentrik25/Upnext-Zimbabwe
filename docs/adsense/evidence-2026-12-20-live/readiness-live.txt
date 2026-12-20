@@ -1,0 +1,23 @@
+UNVERIFIED https-redirect: http://upnext.co.zw/: ENOTFOUND
+UNVERIFIED (optional) www-redirect: https://www.upnext.co.zw/: 0
+PASS       home: /: 200, canonical https://upnext.co.zw/, 3981 characters
+PASS       ownership-meta: google-adsense-account = ca-pub-5550288003651205
+PASS       ads-off-home: no Google advertising script or ad unit on /
+PASS       security-csp: strict CSP on / (no advertising hosts)
+PASS       (optional) security-nosniff: X-Content-Type-Options: nosniff
+PASS       security-hsts: HSTS present
+PASS       ads-txt: /ads.txt: 200 text/plain, exactly the authorised line for pub-5550288003651205
+PASS       robots: /robots.txt: 200, crawling allowed, Sitemap https://upnext.co.zw/sitemap.xml
+PASS       sitemap: /sitemap.xml: 30 canonical addresses on https://upnext.co.zw
+PASS       page-about: /about: 200, canonical https://upnext.co.zw/about, 2387 characters
+PASS       page-contact: /contact: 200, canonical https://upnext.co.zw/contact, 1359 characters
+PASS       page-privacy: /privacy: 200, canonical https://upnext.co.zw/privacy (noindex by design), 24957 characters
+PASS       page-terms: /terms: 200, canonical https://upnext.co.zw/terms (noindex by design), 14633 characters
+PASS       page-opportunities: /opportunities: 200, canonical https://upnext.co.zw/opportunities, 4635 characters
+PASS       page-guides: /guides: 200, canonical https://upnext.co.zw/guides, 2254 characters
+PASS       page-guide: /guides/how-to-find-jobs-in-zimbabwe: 200, canonical https://upnext.co.zw/guides/how-to-find-jobs-in-zimbabwe, 3114 characters
+PASS       ads-off-guide: /guides/how-to-find-jobs-in-zimbabwe: no advertising code
+PASS       (optional) page-listing: /opportunities/accounts-officer-xvehqb: 200, canonical https://upnext.co.zw/opportunities/accounts-officer-xvehqb, 2875 characters
+PASS       ads-off-listing: /opportunities/accounts-officer-xvehqb: no advertising code
+
+https://upnext.co.zw: 19 passed, 0 failed, 0 not applicable, 2 unable to verify
